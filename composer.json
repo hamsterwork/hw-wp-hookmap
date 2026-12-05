@@ -1,0 +1,22 @@
+{
+    "name": "hamsterwork/hw-wp-hookmap",
+    "description": "PHP + JS hook map for WordPress: registrations, fire sites, diagnostics and a local graph report.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2",
+        "nikic/php-parser": "^5.0",
+        "wp-hooks/wordpress-core": "^1.13"
+    },
+    "autoload": {
+        "psr-4": {
+            "Hamsterwork\\HwWpHookmap\\": "src/"
+        }
+    },
+    "bin": [
+        "bin/hw-wp-hookmap"
+    ],
+    "config": {
+        "sort-packages": true
+    }
+}

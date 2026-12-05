@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hw-wp-hookmap — {{TITLE}}</title>
+<style>
+:root {
+  --bg: #fbfaf7;
+  --panel: #ffffff;
+  --ink: #1d1c19;
+  --ink-2: #5d5a52;
+  --ink-3: #8b877d;
+  --rule: #e4e0d6;
+  --rule-strong: #c9c4b7;
+  --accent: #2563eb;
+  --accent-soft: #e8efff;
+  --php: #7c3aed;
+  --js: #b45309;
+  --core: #0f766e;
+  --warn: #b42318;
+  --warn-soft: #fff1f0;
+  --ok: #067647;
+  --ok-soft: #ecfdf3;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171614; --panel: #1f1e1b; --ink: #f2efe8; --ink-2: #b8b3a7; --ink-3: #8c877b;
+    --rule: #33312b; --rule-strong: #4a473f; --accent: #7aa2ff; --accent-soft: #1e2a44;
+    --php: #b79cff; --js: #f0b45c; --core: #6dd3c3; --warn: #ff8a80; --warn-soft: #3a1f1d;
+    --ok: #6ee7a8; --ok-soft: #173225;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 13px/1.45 var(--sans); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, .mono { font-family: var(--mono); font-size: 12px; }
+header { display: flex; align-items: center; gap: 16px; padding: 12px 18px; border-bottom: 1px solid var(--rule); background: var(--panel); position: sticky; top: 0; z-index: 5; flex-wrap: wrap; }
+.brand { font: 600 16px/1 var(--mono); letter-spacing: -0.02em; }
+.brand span { color: var(--ink-3); font-weight: 400; }
+.meta { color: var(--ink-3); font-size: 12px; }
+.stats { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+.chip { border: 1px solid var(--rule); border-radius: 999px; padding: 3px 9px; color: var(--ink-2); font-size: 11px; white-space: nowrap; }
+.chip b { color: var(--ink); font-weight: 600; }
+nav { display: flex; gap: 4px; padding: 8px 18px; border-bottom: 1px solid var(--rule); background: var(--panel); position: sticky; top: 53px; z-index: 4; }
+nav button { appearance: none; border: 0; background: transparent; color: var(--ink-2); padding: 6px 10px; border-radius: 6px; cursor: pointer; font: 500 12px var(--sans); }
+nav button:hover { background: var(--bg); color: var(--ink); }
+nav button.active { background: var(--accent-soft); color: var(--accent); }
+.layout { display: grid; grid-template-columns: 360px minmax(0, 1fr); min-height: calc(100vh - 100px); }
+aside { border-right: 1px solid var(--rule); background: var(--panel); padding: 12px; overflow: auto; max-height: calc(100vh - 100px); position: sticky; top: 100px; }
+.filters { display: grid; gap: 8px; margin-bottom: 10px; }
+.filters input, .filters select { width: 100%; border: 1px solid var(--rule-strong); background: var(--bg); color: var(--ink); border-radius: 6px; padding: 7px 8px; font: 12px var(--sans); }
+.filters .row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.list { display: grid; gap: 2px; }
+.hook-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 7px 8px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
+.hook-row:hover { background: var(--bg); }
+.hook-row.active { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 25%, transparent); }
+.hook-name { font: 500 12.5px var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hook-sub { color: var(--ink-3); font-size: 11px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.counts { color: var(--ink-3); font-size: 11px; text-align: right; white-space: nowrap; }
+main { padding: 20px 24px 60px; overflow: auto; }
+.empty { color: var(--ink-3); padding: 40px 0; text-align: center; }
+.badges { display: flex; gap: 5px; flex-wrap: wrap; margin: 6px 0; }
+.badge { display: inline-flex; align-items: center; border-radius: 4px; padding: 1px 6px; font: 600 10px/1.6 var(--sans); letter-spacing: .02em; text-transform: uppercase; border: 1px solid var(--rule-strong); color: var(--ink-2); }
+.badge.php { color: var(--php); border-color: color-mix(in srgb, var(--php) 35%, transparent); }
+.badge.js { color: var(--js); border-color: color-mix(in srgb, var(--js) 35%, transparent); }
+.badge.core { color: var(--core); border-color: color-mix(in srgb, var(--core) 35%, transparent); }
+.badge.dynamic, .badge.family { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
+.badge.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+h1 { font: 600 22px/1.2 var(--mono); letter-spacing: -0.02em; margin: 0 0 4px; }
+h2 { font: 600 15px/1.3 var(--sans); margin: 26px 0 8px; }
+h3 { font: 600 12px/1.3 var(--sans); margin: 0 0 8px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; }
+.lede { color: var(--ink-2); max-width: 78ch; }
+.wiring { display: grid; grid-template-columns: minmax(0, 1fr) 180px minmax(0, 1fr); gap: 14px; align-items: start; margin: 18px 0; }
+.wire-col { display: grid; gap: 6px; min-width: 0; }
+.wire-card { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; min-width: 0; overflow-wrap: anywhere; }
+.wire-card.hook { border-color: var(--rule-strong); background: var(--bg); text-align: center; padding: 14px 8px; position: sticky; top: 120px; }
+.wire-card.hook .hook-name { white-space: normal; font-size: 13px; }
+.wire-sub { color: var(--ink-3); font-size: 11px; margin-top: 2px; }
+.wire-card .cb { font: 500 12px var(--mono); word-break: break-word; overflow-wrap: anywhere; }
+.wire-card .loc { color: var(--ink-3); font-size: 11px; margin-top: 3px; }
+.prio { display: inline-block; min-width: 26px; text-align: center; border: 1px solid var(--rule); border-radius: 4px; padding: 0 4px; margin-right: 6px; font: 600 10px var(--mono); color: var(--ink-2); }
+.table { width: 100%; border-collapse: collapse; margin: 8px 0 18px; font-size: 12px; }
+.table th, .table td { text-align: left; border-bottom: 1px solid var(--rule); padding: 6px 8px; vertical-align: top; }
+.table th { color: var(--ink-3); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; }
+.table tr:hover td { background: var(--bg); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 12px 0; }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; }
+.card .n { font: 600 20px/1 var(--mono); }
+.card .l { color: var(--ink-3); font-size: 11px; margin-top: 4px; }
+.section { margin: 22px 0; }
+.note { border-left: 3px solid var(--rule-strong); padding: 8px 12px; color: var(--ink-2); background: var(--panel); border-radius: 0 6px 6px 0; margin: 8px 0 12px; }
+.pill { color: var(--ink-3); font-size: 11px; }
+.kv { display: grid; grid-template-columns: 120px 1fr; gap: 4px 10px; font-size: 12px; }
+.kv dt { color: var(--ink-3); }
+.kv dd { margin: 0; font-family: var(--mono); word-break: break-all; }
+.hidden { display: none !important; }
+footer { color: var(--ink-3); font-size: 11px; padding: 20px 24px; border-top: 1px solid var(--rule); }
+@media (max-width: 1050px) {
+  .layout { grid-template-columns: 1fr; }
+  aside { position: static; max-height: 40vh; border-right: 0; border-bottom: 1px solid var(--rule); }
+  .wiring { grid-template-columns: 1fr; }
+  .wire-card.hook { position: static; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">hw-wp-hookmap <span>PHP + JS hook map</span></div>
+  <div class="meta" id="meta"></div>
+  <div class="stats" id="stats"></div>
+</header>
+<nav>
+  <button data-tab="hooks" class="active">Hooks</button>
+  <button data-tab="diagnostics">Diagnostics</button>
+  <button data-tab="modules">Modules</button>
+</nav>
+<div class="layout">
+  <aside>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Search hooks, callbacks, files…  /" autocomplete="off">
+      <div class="row">
+        <select id="runtime"><option value="all">Both runtimes</option><option value="php">PHP</option><option value="js">JS</option></select>
+        <select id="kind"><option value="all">All kinds</option><option value="action">Actions</option><option value="filter">Filters</option></select>
+      </div>
+      <select id="module"><option value="all">All modules</option></select>
+    </div>
+    <div class="list" id="list"></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<footer id="footer"></footer>
+<script type="application/json" id="data">{{DATA}}</script>
+<script>
+(() => {
+  const DATA = JSON.parse(document.getElementById('data').textContent);
+  const HOOKS = Object.values(DATA.hooks).sort((a, b) => a.name.localeCompare(b.name) || a.runtime.localeCompare(b.runtime));
+  const D = DATA.diagnostics;
+  const state = { q: '', runtime: 'all', kind: 'all', module: 'all', tab: 'hooks', selected: null };
+
+  const $ = (s) => document.querySelector(s);
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmt = (n) => new Intl.NumberFormat().format(n || 0);
+  const abs = (file) => (DATA.meta.root.replace(/\/$/, '') + '/' + file);
+  const fileLink = (file, line) => `<a class="mono" href="vscode://file${encodeURI(abs(file))}:${line}" title="${esc(abs(file))}:${line}">${esc(file)}:${line}</a>`;
+  const badge = (text, cls = '') => `<span class="badge ${cls}">${esc(text)}</span>`;
+
+  function hookMatches(h) {
+    if (state.runtime !== 'all' && h.runtime !== state.runtime) return false;
+    if (state.kind !== 'all' && h.kind !== state.kind && h.kind !== 'mixed') return false;
+    if (state.module !== 'all' && !h.modules.includes(state.module)) return false;
+    if (!state.q) return true;
+    const q = state.q.toLowerCase();
+    const hay = [h.name, h.runtime, h.kind, h.description || '', ...h.modules,
+      ...h.registrations.map(r => r.callback.display + ' ' + r.file + ' ' + (r.expression || '')),
+      ...h.fires.map(r => r.caller + ' ' + r.file)].join(' ').toLowerCase();
+    return hay.includes(q);
+  }
+
+  function renderStats() {
+    const c = DATA.meta.counts;
+    $('#meta').textContent = `${DATA.meta.root} · generated ${DATA.meta.generatedAt} · ${DATA.meta.durationMs} ms`;
+    $('#stats').innerHTML = [
+      ['hooks', c.hooks], ['PHP', c.phpRegistrations], ['JS', c.jsRegistrations],
+      ['fires', c.fires], ['dynamic', c.dynamic], ['unheard', c.unheard], ['orphaned', c.orphaned]
+    ].map(([l, n]) => `<span class="chip">${esc(l)} <b>${fmt(n)}</b></span>`).join('');
+    $('#footer').textContent = `hw-wp-hookmap ${DATA.meta.version} · ${DATA.meta.files.php} PHP files · ${DATA.meta.files.js} JS/TS files · ${c.coreHooks} core hooks matched`;
+  }
+
+  function renderModules() {
+    const sel = $('#module');
+    sel.innerHTML = '<option value="all">All modules</option>' + Object.keys(DATA.modules).sort().map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+  }
+
+  function renderList() {
+    const rows = HOOKS.filter(hookMatches);
+    const list = $('#list');
+    list.innerHTML = '';
+    if (!rows.length) {
+      list.innerHTML = '<div class="empty">No hooks match.</div>';
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    for (const h of rows) {
+      const div = document.createElement('div');
+      div.className = 'hook-row' + (state.selected === h.id ? ' active' : '');
+      div.onclick = () => select(h.id);
+      const tags = [badge(h.runtime, h.runtime), badge(h.kind, ''), h.core ? badge('core', 'core') : '', h.family ? badge('family', 'family') : ''].join('');
+      div.innerHTML = `<div><div class="hook-name">${esc(h.name)}</div><div class="hook-sub">${tags} <span class="pill">${esc(h.modules.slice(0, 3).join(', '))}</span></div></div><div class="counts">${h.counts.registrations} reg<br>${h.counts.fires} fire</div>`;
+      frag.appendChild(div);
+    }
+    list.appendChild(frag);
+  }
+
+  function renderHook(h) {
+    const regs = h.registrations.map(r => {
+      const cb = esc(r.callback.display);
+      const conf = r.confidence && r.confidence !== 'literal' ? badge(r.confidence, r.confidence) : '';
+      const ns = r.namespace ? `<span class="pill">ns ${esc(r.namespace)}</span>` : '';
+      return `<div class="wire-card"><div class="cb"><span class="prio">${esc(r.priority)}</span>${cb}</div><div class="loc">${fileLink(r.file, r.line)} ${ns} ${conf}${r.dynamicCallback ? badge('dynamic', 'dynamic') : ''}</div></div>`;
+    }).join('') || `<div class="empty">${h.core ? 'No listeners in this repo (core may have its own).' : 'No listeners in this repo.'}</div>`;
+    const fires = h.fires.map(r => `<div class="wire-card"><div class="cb">${esc(r.caller)}</div><div class="loc">${fileLink(r.file, r.line)} ${r.function ? badge(r.function, '') : ''}</div></div>`).join('') || `<div class="empty">${h.core ? 'Fired by WordPress core (not in this repo).' : 'Not fired in this repo.'}</div>`;
+    const removals = h.removals.length ? `<h2>Removals</h2><table class="table"><thead><tr><th>Priority</th><th>Callback</th><th>Site</th></tr></thead><tbody>${h.removals.map(r => `<tr><td>${esc(r.priority)}</td><td class="mono">${esc(r.callback.display)}</td><td>${fileLink(r.file, r.line)}</td></tr>`).join('')}</tbody></table>` : '';
+    const mentions = h.mentions.length ? `<h2>Mentions</h2><table class="table"><thead><tr><th>Op</th><th>Site</th></tr></thead><tbody>${h.mentions.map(r => `<tr><td class="mono">${esc(r.function)}</td><td>${fileLink(r.file, r.line)}</td></tr>`).join('')}</tbody></table>` : '';
+    const desc = h.description ? `<p class="lede">${esc(h.description)}</p>` : '';
+    const badges = [badge(h.runtime, h.runtime), badge(h.kind, ''), h.core ? badge('core hook', 'core') : '', h.family ? badge('dynamic family', 'family') : '', badge(`${h.counts.registrations} registrations`, ''), badge(`${h.counts.fires} fire sites`, '')].join('');
+    $('#main').innerHTML = `
+      <h1>${esc(h.name)}</h1>
+      <div class="badges">${badges}</div>
+      ${desc}
+      <div class="wiring">
+        <div class="wire-col"><h3>Registers (priority order)</h3>${regs}</div>
+        <div class="wire-col"><div class="wire-card hook"><div class="hook-name">${esc(h.name)}</div><div class="wire-sub">${esc(h.runtime)} · ${esc(h.kind)}${h.family ? ' · family' : ''}</div></div></div>
+        <div class="wire-col"><h3>Fires from</h3>${fires}</div>
+      </div>
+      ${removals}
+      ${mentions}
+      <h2>Files</h2>
+      <div class="kv">${h.files.map(f => `<dt>${esc(f.split('/').slice(0, -1).join('/') || '.')}</dt><dd>${esc(f.split('/').pop())}</dd>`).join('')}</div>
+    `;
+  }
+
+  function select(id) {
+    state.selected = id;
+    history.replaceState(null, '', '#' + encodeURIComponent(id));
+    state.tab = 'hooks';
+    setTab('hooks');
+    renderList();
+    const h = DATA.hooks[id];
+    if (h) renderHook(h);
+  }
+
+  function diagnosticsView() {
+    const cards = [
+      ['Dynamic / unresolved', D.dynamic.length], ['Registered, not fired', D.orphaned.length],
+      ['Fired, no listener', D.unheard.length], ['Unresolved callbacks', D.undefinedCallbacks.length],
+      ['Priority collisions', D.priorityCollisions.length], ['PHP+JS same name', D.crossRuntime.length],
+      ['Possible typos', D.possibleTypos.length], ['Parse errors', D.parseErrors.length]
+    ].map(([l, n]) => `<div class="card"><div class="n">${fmt(n)}</div><div class="l">${esc(l)}</div></div>`).join('');
+    const sec = (title, note, body) => `<div class="section"><h2>${esc(title)}</h2>${note ? `<div class="note">${esc(note)}</div>` : ''}${body}</div>`;
+    const hookLink = (name, runtime) => `<a href="#" data-hook="${esc(runtime + ':' + name)}" class="mono">${esc(name)}</a>`;
+    const dyn = D.dynamic.length ? `<table class="table"><thead><tr><th>Runtime</th><th>Op</th><th>Hook / family</th><th>Expression</th><th>Site</th></tr></thead><tbody>${D.dynamic.map(r => `<tr><td>${esc(r.runtime)}</td><td class="mono">${esc(r.op)}</td><td>${hookLink(r.hook, r.runtime)}</td><td class="mono">${esc(r.expression)}</td><td>${fileLink(r.file, r.line)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">None.</div>';
+    const orph = D.orphaned.length ? `<table class="table"><thead><tr><th>Hook</th><th>Runtime</th><th>Regs</th><th>Callbacks</th><th>Files</th></tr></thead><tbody>${D.orphaned.map(r => `<tr><td>${hookLink(r.name, r.runtime)}</td><td>${esc(r.runtime)}</td><td>${r.registrations}</td><td class="mono">${esc(r.callbacks.join(', '))}</td><td>${r.files.map(f => fileLink(f, 1)).join('<br>')}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">None.</div>';
+    const unh = D.unheard.length ? `<table class="table"><thead><tr><th>Hook</th><th>Runtime</th><th>Fires</th><th>Callers</th></tr></thead><tbody>${D.unheard.map(r => `<tr><td>${hookLink(r.name, r.runtime)}</td><td>${esc(r.runtime)}</td><td>${r.fires}</td><td class="mono">${esc(r.callers.join('<br>'))}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">None.</div>';
+    const und = D.undefinedCallbacks.length ? `<table class="table"><thead><tr><th>Runtime</th><th>Callback</th><th>Kind</th><th>Count</th><th>Hooks</th></tr></thead><tbody>${D.undefinedCallbacks.map(r => `<tr><td>${esc(r.runtime)}</td><td class="mono">${esc(r.callback)}</td><td>${esc(r.kind)}</td><td>${r.count}</td><td>${r.hooks.slice(0, 8).map(n => hookLink(n, r.runtime)).join(', ')}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">None.</div>';
+    const col = D.priorityCollisions.length ? `<table class="table"><thead><tr><th>Hook</th><th>Runtime</th><th>Priority</th><th>Callbacks</th></tr></thead><tbody>${D.priorityCollisions.map(r => `<tr><td>${hookLink(r.hook, r.runtime)}</td><td>${esc(r.runtime)}</td><td>${r.priority}</td><td class="mono">${r.callbacks.map(c => esc(c.callback) + ' @ ' + esc(c.file) + ':' + c.line).join('<br>')}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">None.</div>';
+    const cross = D.crossRuntime.length ? `<table class="table"><thead><tr><th>Name</th></tr></thead><tbody>${D.crossRuntime.map(r => `<tr><td class="mono">${esc(r.name)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">None.</div>';
+    const typo = D.possibleTypos.length ? `<table class="table"><thead><tr><th>Hook</th><th>Suggestions</th></tr></thead><tbody>${D.possibleTypos.map(r => `<tr><td class="mono">${esc(r.name)}</td><td class="mono">${esc(r.suggestions.map(s => s.name + ' (' + s.distance + ')').join(', '))}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">None.</div>';
+    const err = D.parseErrors.length ? `<table class="table"><thead><tr><th>File</th><th>Error</th></tr></thead><tbody>${D.parseErrors.map(r => `<tr><td class="mono">${esc(r.file)}</td><td>${esc(r.message)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">None.</div>';
+    $('#main').innerHTML = `<h1>Diagnostics</h1><div class="cards">${cards}</div>`
+      + sec('Dynamic / unresolved', 'Hook names or callbacks chosen at runtime; families such as save_post_* are grouped.', dyn)
+      + sec('Registered but not fired in this repo', 'Core hooks are excluded; an external plugin may still fire these.', orph)
+      + sec('Fired but no listener in this repo', 'Core hooks are excluded; WordPress core or another plugin may listen.', unh)
+      + sec('Unresolved callbacks', 'Not declared in this repo; likely core/plugin functions, or a missing method.', und)
+      + sec('Priority collisions', 'Same priority means registration order decides; not necessarily a bug.', col)
+      + sec('Names used in both PHP and JS', 'Separate runtimes that share a name; check that it is intentional.', cross)
+      + sec('Possible core-hook typos', 'One or two characters from a core hook name.', typo)
+      + sec('Parse errors', 'Files that could not be parsed; they are skipped.', err);
+    bindHookLinks();
+  }
+
+  function modulesView() {
+    const rows = Object.values(DATA.modules).sort((a, b) => (b.registrations + b.fires) - (a.registrations + a.fires));
+    const body = rows.map(m => `<tr><td class="mono">${esc(m.module)}</td><td>${m.hooks}</td><td>${m.registrations}</td><td>${m.fires}</td><td>${m.files}</td></tr>`).join('');
+    $('#main').innerHTML = `<h1>Modules</h1><p class="lede">Where the hooks live. Click a module to filter the hook list.</p><table class="table"><thead><tr><th>Module</th><th>Hooks</th><th>Registrations</th><th>Fires</th><th>Files</th></tr></thead><tbody>${body}</tbody></table>`;
+    $('#main').querySelectorAll('tbody tr').forEach((tr, i) => {
+      tr.style.cursor = 'pointer';
+      tr.onclick = () => { state.module = rows[i].module; $('#module').value = state.module; state.tab = 'hooks'; setTab('hooks'); renderList(); };
+    });
+  }
+
+  function bindHookLinks() {
+    document.querySelectorAll('[data-hook]').forEach(a => {
+      a.onclick = (e) => { e.preventDefault(); select(a.dataset.hook); };
+    });
+  }
+
+  function setTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (tab === 'hooks') {
+      if (state.selected && DATA.hooks[state.selected]) renderHook(DATA.hooks[state.selected]);
+      else overview();
+    } else if (tab === 'diagnostics') {
+      diagnosticsView();
+    } else {
+      modulesView();
+    }
+  }
+
+  function overview() {
+    const c = DATA.meta.counts;
+    const top = HOOKS.slice().sort((a, b) => (b.counts.registrations + b.counts.fires) - (a.counts.registrations + a.counts.fires)).slice(0, 12);
+    $('#main').innerHTML = `<h1>${esc(DATA.meta.root.split('/').pop() || 'hw-wp-hookmap')}</h1>
+      <p class="lede">A local map of PHP and JavaScript hooks: who registers, who fires, priorities, and the gaps. Select a hook on the left, or start with the busiest ones below.</p>
+      <div class="cards">
+        <div class="card"><div class="n">${fmt(c.hooks)}</div><div class="l">Hooks</div></div>
+        <div class="card"><div class="n">${fmt(c.registrations)}</div><div class="l">Registrations</div></div>
+        <div class="card"><div class="n">${fmt(c.fires)}</div><div class="l">Fire sites</div></div>
+        <div class="card"><div class="n">${fmt(c.dynamic)}</div><div class="l">Dynamic</div></div>
+      </div>
+      <h2>Busiest hooks</h2>
+      <table class="table"><thead><tr><th>Hook</th><th>Runtime</th><th>Kind</th><th>Regs</th><th>Fires</th></tr></thead><tbody>
+      ${top.map(h => `<tr><td><a href="#" data-hook="${esc(h.id)}" class="mono">${esc(h.name)}</a></td><td>${esc(h.runtime)}</td><td>${esc(h.kind)}</td><td>${h.counts.registrations}</td><td>${h.counts.fires}</td></tr>`).join('')}
+      </tbody></table>
+      <div class="note">Use <b>Diagnostics</b> for dynamic families, unheard hooks, unresolved callbacks and cross-runtime names.</div>`;
+    bindHookLinks();
+  }
+
+  $('#q').addEventListener('input', e => { state.q = e.target.value; renderList(); });
+  $('#runtime').addEventListener('change', e => { state.runtime = e.target.value; renderList(); });
+  $('#kind').addEventListener('change', e => { state.kind = e.target.value; renderList(); });
+  $('#module').addEventListener('change', e => { state.module = e.target.value; renderList(); });
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== $('#q')) { e.preventDefault(); $('#q').focus(); }
+    if (e.key === 'Escape') { $('#q').value = ''; state.q = ''; renderList(); }
+  });
+
+  renderStats();
+  renderModules();
+  renderList();
+  const fromHash = decodeURIComponent(location.hash.replace(/^#/, ''));
+  if (fromHash && DATA.hooks[fromHash]) select(fromHash);
+  else setTab('hooks');
+})();
+</script>
+</body>
+</html>
