@@ -1,5 +1,7 @@
 # hw-wp-hookmap
 
+[github.com/hamsterwork/hw-wp-hookmap](https://github.com/hamsterwork/hw-wp-hookmap)
+
 Static PHP + JavaScript hook map for WordPress. It answers the questions WordPress
 makes hardest:
 
@@ -16,7 +18,8 @@ It is a **separate tool** from WordPress's `wp-hooks` script handle and from the
 ## Install
 
 ```sh
-cd ~/Dev/hw-wp-hookmap
+git clone https://github.com/hamsterwork/hw-wp-hookmap.git
+cd hw-wp-hookmap
 composer install
 ln -sf "$PWD/bin/hw-wp-hookmap" ~/.local/bin/hw-wp-hookmap
 ```

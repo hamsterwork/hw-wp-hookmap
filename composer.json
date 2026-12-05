@@ -3,6 +3,13 @@
     "description": "PHP + JS hook map for WordPress: registrations, fire sites, diagnostics and a local graph report.",
     "type": "project",
     "license": "MIT",
+    "homepage": "https://github.com/hamsterwork/hw-wp-hookmap",
+    "keywords": [
+        "wordpress",
+        "hooks",
+        "static-analysis",
+        "code-graph"
+    ],
     "require": {
         "php": ">=8.2",
         "nikic/php-parser": "^5.0",
